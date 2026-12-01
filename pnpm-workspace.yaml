@@ -1,0 +1,13 @@
+# Repositório simples (sem workspaces): este arquivo só carrega as configurações do pnpm,
+# as mesmas do monorepo-template.
+
+# Segurança da cadeia de suprimentos.
+# Só instala versões publicadas há pelo menos 7 dias (em minutos). Com o valor explícito,
+# o pnpm também valida o lockfile e falha em vez de aceitar versões novas em silêncio.
+minimumReleaseAge: 10080
+# Falha se uma versão nova de um pacote tiver menos garantias de procedência que as anteriores.
+trustPolicy: no-downgrade
+# Scripts de instalação de dependências só rodam se liberados em `allowBuilds`.
+strictDepBuilds: true
+engineStrict: true
+saveExact: true

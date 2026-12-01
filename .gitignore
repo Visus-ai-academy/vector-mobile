@@ -41,3 +41,12 @@ example
 # generated native folders
 /ios
 /android
+
+# testes
+coverage/
+
+# variáveis de ambiente (só o exemplo é versionado)
+.env
+.env.*
+!.env.example
+*.log
