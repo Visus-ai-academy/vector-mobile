@@ -1,7 +1,7 @@
 import type { ConfigContext, ExpoConfig } from 'expo/config';
 
-// PENDENTE DE CONFIRMAÇÃO: o identificador nas lojas (bundleIdentifier e package) ainda não foi
-// aprovado. Trocar depois da primeira publicação exige um aplicativo novo nas lojas.
+// Identificador na App Store (bundleIdentifier) e na Google Play (package), confirmado em 01/12/2026.
+// Não muda depois da primeira publicação: trocar exige um aplicativo novo nas lojas.
 const IDENTIFICADOR_DO_APP = 'br.com.visus.vector';
 
 export default ({ config }: ConfigContext): ExpoConfig => ({
