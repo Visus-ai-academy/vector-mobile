@@ -13,7 +13,7 @@ export function CabecalhoDoPerfil({ perfil }: { perfil: Perfil }) {
     <View className="border-border flex-row items-center justify-between border-b px-4 py-3">
       <View>
         <Texto variante="subtitulo">{NOME_DO_PERFIL[perfil]}</Texto>
-        {semLogin ? <Texto variante="secundario">Modo de desenvolvimento</Texto> : null}
+        {__DEV__ && semLogin ? <Texto variante="secundario">Modo de desenvolvimento</Texto> : null}
       </View>
       <Botao variante="fantasma" tamanho="pequeno" onPress={() => void sair()}>
         <Texto>Sair</Texto>

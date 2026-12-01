@@ -24,6 +24,7 @@ export const FormularioDoPaciente = z
     dataDeNascimento: dataCivilDe(dataDeNascimento) ?? '',
   }));
 export type CamposDoPaciente = z.input<typeof FormularioDoPaciente>;
+export type DadosDoPaciente = z.output<typeof FormularioDoPaciente>;
 
 /** Formulário provisório de entrada do profissional e do gestor. */
 export const FormularioDeCredenciais = z.object({
