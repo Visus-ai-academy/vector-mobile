@@ -54,7 +54,13 @@
     "rules": {
       "preset": "recommended",
       "correctness": {
-        "useHookAtTopLevel": "error"
+        "useHookAtTopLevel": "error",
+        "noReactNativeRawText": {
+          "level": "error",
+          "options": {
+            "skip": ["Texto", "Rotulo"]
+          }
+        }
       },
       "nursery": {
         "useTailwindSortedClasses": {
