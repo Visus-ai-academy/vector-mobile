@@ -17,6 +17,7 @@
       "!**/coverage",
       "!expo-env.d.ts",
       "!nativewind-env.d.ts",
+      "!assets",
       "!**/*.md"
     ]
   },
