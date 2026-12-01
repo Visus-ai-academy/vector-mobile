@@ -1,56 +1,78 @@
-# Welcome to your Expo app 👋
+# Vector (aplicativo)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Aplicativo móvel do Vector para iOS e Android, com três áreas: **Paciente**, **Profissional** e **Gestor**. A área aberta depende do perfil com que a pessoa entrou. O backend fica no Vector, em `/api/app/v1/{identidade,paciente,profissional,gestor}`. Plano: `visus-vector-2.0/docs/PLANO_APP_VECTOR.md`.
 
-## Get started
+Estado atual: fundação (estrutura, ferramentas, navegação, sessão e telas provisórias). Nenhuma funcionalidade de negócio.
 
-1. Install dependencies
+## Requisitos
 
-   ```bash
-   npm install
-   ```
+- Node na versão do `.nvmrc` (`nvm use`).
+- pnpm na versão de `packageManager` do `package.json` (pelo Corepack: `corepack enable`). **npm e npx não funcionam neste repositório** (campo `devEngines`).
+- Para rodar no aparelho: build de desenvolvimento do EAS (o app usa módulos nativos fora do Expo Go).
+- Para os testes de tela: [Maestro](https://maestro.mobile.dev).
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Instalar e rodar
 
 ```bash
-npm run reset-project
+pnpm install
+cp .env.example .env      # preencha EXPO_PUBLIC_API_URL, EXPO_PUBLIC_AMBIENTE e, se houver, o DSN do Sentry
+pnpm start                # expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Sem as variáveis obrigatórias o app falha na abertura, com a mensagem dizendo qual falta.
 
-### Other setup steps
+## Scripts
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+| Script               | O que faz                                                    |
+| -------------------- | ------------------------------------------------------------ |
+| `pnpm start`         | `expo start`                                                 |
+| `pnpm ios`, `android`| `expo start` abrindo no simulador ou emulador                |
+| `pnpm lint`          | `biome lint .`                                               |
+| `pnpm format`        | `biome format --write .`                                     |
+| `pnpm check`         | `biome check --write .` (lint, formatação e imports)         |
+| `pnpm check:ci`      | `biome ci .` (sem alterar arquivos, usado no CI)             |
+| `pnpm typecheck`     | `tsc --noEmit`                                               |
+| `pnpm test`          | `vitest run`                                                 |
+| `pnpm test:watch`    | `vitest`                                                     |
+| `pnpm test:coverage` | `vitest run --coverage`                                      |
+| `pnpm e2e`           | `maestro test .maestro` (precisa do app instalado)           |
+| `pnpm run doctor:expo` | `expo-doctor`                                              |
 
-## Learn more
+`pnpm doctor` (sem `run`) é um comando do próprio pnpm; use `pnpm run doctor:expo`.
 
-To learn more about developing your project with Expo, look at the following resources:
+## Estrutura
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+```
+app/                      rotas do Expo Router
+  _layout.tsx             providers: consultas, sessão, tema, Sentry, bloqueio
+  index.tsx               redireciona conforme a sessão
+  (entrada)/              escolha do perfil e formulários provisórios
+  (paciente)/             abas: Início, Agenda, Documentos, Tratamentos, Conta
+  (profissional)/         abas: Hoje, Agenda, Pendências, Repasse
+  (gestor)/               abas: Início, Agenda, Financeiro, Pacientes
+src/
+  components/ui/          componentes base (cva + tailwind-merge sobre @rn-primitives)
+  components/shared/      TelaProvisoria, CabecalhoDoPerfil, EstadoVazio, EstadoDeErro
+  lib/api/                cliente, contrato (schemas) e erros
+  lib/sessao/             armazenamento, biometria e SessaoProvider
+  lib/cache/              MMKV cifrado
+  lib/datas/              datas no fuso da clínica
+  lib/config/             ambiente e modo de desenvolvimento
+  lib/validacao/          CPF, máscaras e formulários
+  lib/observabilidade.ts  Sentry opcional e redação de dados pessoais
+  hooks/                  bloqueio do app, proteção de tela, entrada
+  types/
+__tests__/                testes Vitest espelhando src/
+.maestro/                 fluxos de tela
+docs/                     decisões do projeto
+```
 
-## Join the community
+## Regras
 
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+1. **Sessão por perfil:** tokens de cada perfil em chaves separadas; o de acesso só em memória, o de renovação no SecureStore.
+2. **Cliente da API:** Bearer, tempo limite de 15 s, uma renovação por vez em caso de 401, logout só do perfil se a renovação falhar, toda resposta validada pelo schema.
+3. **Datas:** sempre no fuso da clínica vindo da API; data civil sem conversão; nada de `toLocaleDateString` e similares.
+4. **Proteção de tela:** captura bloqueada nas áreas do profissional e do gestor e na aba Documentos do paciente.
+5. **Biometria:** pedida na abertura e depois de 5 minutos em segundo plano, com o PIN do sistema como alternativa.
+6. **Telas provisórias:** só o título da aba, sem dados inventados; formulários validados com Zod e enviados às rotas do plano.
+7. **Modo de desenvolvimento:** abre as áreas sem login apenas em `__DEV__`; não existe no build de produção.
