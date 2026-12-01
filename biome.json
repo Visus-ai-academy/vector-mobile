@@ -83,16 +83,6 @@
           }
         }
       }
-    },
-    {
-      "includes": ["src/components/ui/**"],
-      "linter": {
-        "rules": {
-          "nursery": {
-            "noTailwindRawColors": "off"
-          }
-        }
-      }
     }
   ]
 }
